@@ -1,0 +1,21 @@
+{
+  "name": "twasol",
+  "version": "2.0.0",
+  "description": "تواصل — مكالمات صوتية ومرئية بين مستخدمين مسجّلين",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.2",
+    "socket.io": "^4.8.3"
+  }
+}

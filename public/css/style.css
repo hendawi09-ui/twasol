@@ -1,0 +1,275 @@
+/* =========================================================================
+   تواصل — نظام تصميم "الإشارة"
+   حلقات نبض متحدة المركز ترمز لموجة اتصال تبحث عن طرف آخر.
+   ========================================================================= */
+
+:root{
+  --ink:#12141C;
+  --ink-soft:#1C1F2B;
+  --paper:#FFFFFF;
+  --mist:#EEF0F4;
+  --line:#DDE1E8;
+  --steel:#5B6472;
+  --steel-light:#8992A3;
+  --signal:#FF6B35;
+  --signal-dark:#E0551F;
+  --live:#22C58B;
+  --danger:#E5484D;
+
+  --font-display:'Cairo', sans-serif;
+  --font-body:'IBM Plex Sans Arabic', sans-serif;
+  --font-mono:'IBM Plex Mono', monospace;
+
+  --radius-sm:10px;
+  --radius-md:16px;
+  --radius-lg:24px;
+  --shadow-card:0 1px 2px rgba(18,20,28,.04), 0 8px 24px rgba(18,20,28,.06);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  background:var(--mist);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:var(--font-display)}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* ---------- عناصر عامة ---------- */
+.btn{
+  border:none;border-radius:var(--radius-sm);
+  padding:.85rem 1.4rem;font-size:.95rem;font-weight:600;
+  transition:transform .15s ease, background .2s ease, box-shadow .2s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn-signal{background:var(--signal);color:#fff;box-shadow:0 6px 16px rgba(255,107,53,.28)}
+.btn-signal:hover{background:var(--signal-dark)}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--steel)}
+.btn-ghost:hover{border-color:var(--signal);color:var(--signal-dark)}
+.btn-block{width:100%}
+
+.muted{color:var(--steel)}
+.eyebrow{
+  display:inline-block;font-family:var(--font-mono);font-size:.72rem;
+  letter-spacing:.06em;color:var(--signal-dark);
+  background:rgba(255,107,53,.1);padding:.3rem .7rem;border-radius:99px;
+  margin-bottom:.9rem;
+}
+.section-title{
+  display:flex;align-items:center;gap:.6rem;
+  font-size:1.15rem;font-weight:700;margin-bottom:1.25rem;
+}
+.count-badge{
+  font-family:var(--font-mono);font-size:.75rem;color:var(--steel);
+  background:var(--mist);padding:.15rem .55rem;border-radius:99px;margin-right:auto;
+}
+.live-dot{
+  width:9px;height:9px;border-radius:50%;background:var(--live);
+  box-shadow:0 0 0 3px rgba(34,197,139,.18);flex-shrink:0;
+}
+.empty-state{color:var(--steel-light);font-size:.9rem;padding:1rem 0}
+
+.toast{
+  position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:#fff;padding:.9rem 1.5rem;border-radius:var(--radius-sm);
+  box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:500;font-size:.9rem;
+  opacity:0;pointer-events:none;transition:opacity .3s ease, transform .3s ease;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+
+/* =========================================================================
+   شاشة الدخول
+   ========================================================================= */
+.auth-screen{
+  min-height:100vh;display:grid;grid-template-columns:1fr 1fr;
+}
+@media (max-width:860px){
+  .auth-screen{grid-template-columns:1fr}
+}
+
+.auth-visual{
+  background:radial-gradient(circle at 30% 20%, var(--ink-soft), var(--ink) 70%);
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:3rem 2rem;text-align:center;gap:1.6rem;position:relative;overflow:hidden;
+}
+@media (max-width:860px){ .auth-visual{padding:3.5rem 2rem 2.5rem} }
+
+.signal{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center}
+.signal-ring{
+  position:absolute;border-radius:50%;border:1.5px solid var(--signal);
+  opacity:0;animation:signal-pulse 3s ease-out infinite;
+}
+.signal-ring.r1{width:100%;height:100%;animation-delay:0s}
+.signal-ring.r2{width:100%;height:100%;animation-delay:1s}
+.signal-ring.r3{width:100%;height:100%;animation-delay:2s}
+@keyframes signal-pulse{
+  0%{transform:scale(.35);opacity:.9}
+  100%{transform:scale(1);opacity:0}
+}
+.signal-core{
+  width:76px;height:76px;border-radius:50%;
+  background:linear-gradient(160deg, var(--signal), var(--signal-dark));
+  display:flex;align-items:center;justify-content:center;font-size:1.9rem;
+  box-shadow:0 8px 24px rgba(255,107,53,.4);z-index:1;
+}
+.auth-visual-title{font-size:2.1rem;font-weight:800}
+.auth-visual-sub{color:#B7BCC9;max-width:280px;font-size:.95rem;line-height:1.7}
+
+.auth-panel{display:flex;align-items:center;justify-content:center;padding:2.5rem 1.5rem;background:var(--paper)}
+.auth-card{width:100%;max-width:380px}
+.auth-tabs{display:flex;gap:.5rem;margin-bottom:1.8rem;background:var(--mist);padding:.3rem;border-radius:var(--radius-sm)}
+.auth-tab{
+  flex:1;background:transparent;border:none;padding:.65rem 0;border-radius:8px;
+  font-weight:600;color:var(--steel);transition:.2s;
+}
+.auth-tab.active{background:var(--paper);color:var(--ink);box-shadow:0 2px 8px rgba(18,20,28,.08)}
+
+.auth-form{display:none;flex-direction:column;gap:1rem}
+.auth-form.active{display:flex}
+.field{display:flex;flex-direction:column;gap:.4rem;font-size:.85rem;color:var(--steel)}
+.field input{
+  font-family:inherit;padding:.85rem 1rem;border:1.5px solid var(--line);
+  border-radius:var(--radius-sm);font-size:.95rem;color:var(--ink);outline:none;
+  transition:border-color .2s ease;
+}
+.field input:focus{border-color:var(--signal)}
+.field-error{color:var(--danger);font-size:.83rem;min-height:1.1em}
+
+/* =========================================================================
+   هيكل التطبيق
+   ========================================================================= */
+.shell{min-height:100vh}
+.topnav{
+  background:var(--paper);border-bottom:1px solid var(--line);
+  padding:1rem 5%;display:flex;align-items:center;gap:2rem;
+  position:sticky;top:0;z-index:100;
+}
+.brand{font-family:var(--font-display);font-weight:800;font-size:1.4rem;color:var(--ink)}
+.nav-links{display:flex;gap:1.8rem;flex:1}
+.nav-link{text-decoration:none;color:var(--steel);font-weight:600;font-size:.92rem;position:relative;padding:.3rem 0;transition:.2s}
+.nav-link.active,.nav-link:hover{color:var(--ink)}
+.nav-link.active::after{
+  content:'';position:absolute;right:0;left:0;bottom:-1.05rem;height:2px;background:var(--signal);
+}
+.nav-user{display:flex;align-items:center;gap:1rem;font-size:.9rem}
+.nav-user-name{color:var(--steel);font-weight:600}
+
+.container{max-width:1100px;margin:0 auto;padding:2.2rem 5%}
+.page{display:none}
+.page.active{display:block;animation:fade-up .35s ease}
+@keyframes fade-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.card{background:var(--paper);border-radius:var(--radius-lg);padding:1.8rem;box-shadow:var(--shadow-card)}
+.home-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:1.5rem}
+@media (max-width:860px){.home-grid{grid-template-columns:1fr}}
+
+.card-hero h2{font-size:1.5rem;margin-bottom:.6rem}
+.card-hero p{max-width:420px;line-height:1.7;margin-bottom:1.6rem}
+
+.waveform{display:flex;align-items:flex-end;gap:5px;height:36px}
+.waveform span{
+  width:5px;border-radius:3px;background:var(--signal);
+  animation:wave 1.6s ease-in-out infinite;opacity:.85;
+}
+.waveform span:nth-child(1){height:30%;animation-delay:0s}
+.waveform span:nth-child(2){height:70%;animation-delay:.1s}
+.waveform span:nth-child(3){height:100%;animation-delay:.2s}
+.waveform span:nth-child(4){height:55%;animation-delay:.3s}
+.waveform span:nth-child(5){height:85%;animation-delay:.4s}
+.waveform span:nth-child(6){height:40%;animation-delay:.5s}
+.waveform span:nth-child(7){height:65%;animation-delay:.6s}
+@keyframes wave{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+
+/* ---------- قائمة المتصلين ---------- */
+.contacts-list{display:flex;flex-direction:column;gap:.6rem}
+.contact-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.7rem .8rem;border-radius:var(--radius-sm);background:var(--mist);
+}
+.contact-info{display:flex;align-items:center;gap:.7rem}
+.avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(160deg, var(--signal), var(--signal-dark));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;
+}
+.contact-name{font-weight:600;font-size:.92rem}
+.call-buttons{display:flex;gap:.4rem}
+.icon-btn{
+  width:34px;height:34px;border-radius:50%;border:none;
+  display:flex;align-items:center;justify-content:center;font-size:.95rem;
+  transition:.15s;
+}
+.icon-btn:hover{transform:scale(1.08)}
+.icon-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.icon-call{background:var(--live);color:#fff}
+.icon-video{background:var(--signal);color:#fff}
+
+/* ---------- سجل المكالمات ---------- */
+.history-list{display:flex;flex-direction:column;gap:.5rem}
+.history-item{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:.9rem 1.1rem;
+}
+.history-left{display:flex;align-items:center;gap:.8rem}
+.history-icon{font-size:1.1rem}
+.history-name{font-weight:600;font-size:.92rem}
+.history-meta{font-size:.78rem;color:var(--steel-light);font-family:var(--font-mono)}
+.history-status{font-size:.78rem;font-weight:600;padding:.25rem .6rem;border-radius:99px}
+.status-completed{background:rgba(34,197,139,.12);color:var(--live)}
+.status-missed,.status-rejected{background:rgba(229,72,77,.1);color:var(--danger)}
+
+/* ---------- الإعدادات ---------- */
+.settings-card{display:flex;flex-direction:column;gap:1rem;max-width:420px}
+.settings-row{display:flex;justify-content:space-between;padding-bottom:.9rem;border-bottom:1px solid var(--line);font-size:.92rem}
+.settings-row:last-child{border-bottom:none;padding-bottom:0}
+
+/* =========================================================================
+   شاشة المكالمة
+   ========================================================================= */
+.call-screen{
+  position:fixed;inset:0;background:linear-gradient(160deg, var(--ink-soft), var(--ink));
+  z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;
+  color:#fff;padding:2rem;text-align:center;
+}
+.call-screen.active{display:flex}
+
+.call-signal{position:relative;width:130px;height:130px;display:flex;align-items:center;justify-content:center;margin-bottom:1.3rem}
+.call-avatar{font-size:2rem;font-weight:800}
+
+.caller-name{font-size:1.6rem;margin-bottom:.4rem}
+.call-status{color:#B7BCC9;margin-bottom:1.8rem;font-family:var(--font-mono);font-size:.9rem}
+
+.video-wrap{
+  width:100%;max-width:820px;aspect-ratio:16/9;background:#000;
+  border-radius:var(--radius-lg);position:relative;overflow:hidden;margin-bottom:1.6rem;
+}
+.remote-video{width:100%;height:100%;object-fit:cover;background:#000}
+.local-video{
+  position:absolute;bottom:1rem;left:1rem;width:150px;height:100px;
+  border-radius:var(--radius-sm);border:2px solid rgba(255,255,255,.8);object-fit:cover;background:#333;
+}
+
+.call-controls,.incoming-controls{display:flex;gap:1.1rem}
+.control-btn{
+  width:58px;height:58px;border-radius:50%;border:none;font-size:1.25rem;
+  background:rgba(255,255,255,.14);color:#fff;transition:.2s;
+}
+.control-btn:hover{transform:scale(1.08)}
+.control-btn.hangup{background:var(--danger)}
+.control-btn.accept{background:var(--live)}
+.control-btn.toggled-off{background:var(--danger)}
+
+@media (max-width:600px){
+  .topnav{flex-wrap:wrap;gap:1rem}
+  .nav-links{order:3;width:100%;justify-content:space-between}
+  .video-wrap{aspect-ratio:auto;height:60vh}
+}
